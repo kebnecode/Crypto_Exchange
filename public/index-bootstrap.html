@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoExchange - Professional Trading Platform</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/bootstrap-custom.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .crypto-gradient {
+            background: linear-gradient(45deg, #0d6efd, #00d4aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .trading-pair-badge {
+            background: linear-gradient(45deg, #0d6efd, #00d4aa);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+        
+        .price-ticker {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #00d4aa, #0d6efd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .chart-placeholder {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 1.2rem;
+        }
+        
+        .order-book-item {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s ease;
+        }
+        
+        .order-book-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .buy-order {
+            color: #198754;
+        }
+        
+        .sell-order {
+            color: #dc3545;
+        }
+        
+        .trade-item {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .crypto-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #0d6efd, #00d4aa);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+        
+        .balance-card {
+            background: linear-gradient(135deg, #f8f9fa, #ffffff);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .balance-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-gradient {
+            background: linear-gradient(45deg, #0d6efd, #00d4aa);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-buy {
+            background: linear-gradient(45deg, #198754, #00d4aa);
+            color: white;
+        }
+        
+        .btn-sell {
+            background: linear-gradient(45deg, #dc3545, #ff6b6b);
+            color: white;
+        }
+        
+        .form-floating-crypto .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1rem;
+            height: auto;
+        }
+        
+        .form-floating-crypto .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        }
+        
+        .form-floating-crypto label {
+            color: #6c757d;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stats-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #0d6efd, #00d4aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .stats-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body class="gradient-bg">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light glass-effect sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-currency-bitcoin me-2"></i>
+                <span class="crypto-gradient">CryptoExchange</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">
+                            <i class="bi bi-graph-up me-1"></i> Trading
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="market-bootstrap.html">
+                            <i class="bi bi-bar-chart me-1"></i> Market
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="wallet-bootstrap.html">
+                            <i class="bi bi-wallet2 me-1"></i> Wallet
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="orders-bootstrap.html">
+                            <i class="bi bi-list-ul me-1"></i> Orders
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <span class="badge bg-success">Connected</span>
+                    </div>
+                    <button class="btn btn-outline-primary btn-sm me-2" onclick="showLoginModal()">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                    </button>
+                    <button class="btn btn-primary btn-sm" onclick="showRegisterModal()">
+                        <i class="bi bi-person-plus me-1"></i> Register
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid py-4">
+        <!-- Header Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="stats-card">
+                    <div class="stats-value">$2.4T</div>
+                    <div class="stats-label">Market Cap</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="stats-card">
+                    <div class="stats-value">$89.2B</div>
+                    <div class="stats-label">24h Volume</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="stats-card">
+                    <div class="stats-value">52.3%</div>
+                    <div class="stats-label">BTC Dominance</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="stats-card">
+                    <div class="stats-value">10,847</div>
+                    <div class="stats-label">Active Coins</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trading Interface -->
+        <div class="row">
+            <!-- Left Column - Chart & Order Book -->
+            <div class="col-lg-8">
+                <!-- Trading Pair Selector -->
+                <div class="card crypto-card mb-4">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <div class="crypto-icon me-3">BTC</div>
+                                    <div>
+                                        <h3 class="mb-1">Bitcoin / USDT</h3>
+                                        <p class="text-muted mb-0">BTC/USDT</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <div class="price-ticker">$43,567.89</div>
+                                <div class="price-change positive">
+                                    <i class="bi bi-arrow-up"></i> +2.34% (24h)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="card crypto-card mb-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">Price Chart</h5>
+                            <div class="timeframe-selector">
+                                <button class="timeframe-btn active">1H</button>
+                                <button class="timeframe-btn">4H</button>
+                                <button class="timeframe-btn">1D</button>
+                                <button class="timeframe-btn">1W</button>
+                                <button class="timeframe-btn">1M</button>
+                            </div>
+                        </div>
+                        <div class="chart-placeholder">
+                            <i class="bi bi-graph-up me-2"></i>
+                            Interactive Trading Chart
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Book -->
+                <div class="card crypto-card">
+                    <div class="card-body">
+                        <h5 class="mb-3">Order Book</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-success mb-3">Buy Orders</h6>
+                                <div class="order-book">
+                                    <div class="order-book-item buy-order">
+                                        <span>43,567.89</span>
+                                        <span class="text-end">0.5234</span>
+                                    </div>
+                                    <div class="order-book-item buy-order">
+                                        <span>43,566.78</span>
+                                        <span class="text-end">0.1234</span>
+                                    </div>
+                                    <div class="order-book-item buy-order">
+                                        <span>43,565.45</span>
+                                        <span class="text-end">0.8765</span>
+                                    </div>
+                                    <div class="order-book-item buy-order">
+                                        <span>43,564.23</span>
+                                        <span class="text-end">0.2345</span>
+                                    </div>
+                                    <div class="order-book-item buy-order">
+                                        <span>43,563.12</span>
+                                        <span class="text-end">0.5678</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-danger mb-3">Sell Orders</h6>
+                                <div class="order-book">
+                                    <div class="order-book-item sell-order">
+                                        <span>43,568.90</span>
+                                        <span class="text-end">0.3456</span>
+                                    </div>
+                                    <div class="order-book-item sell-order">
+                                        <span>43,569.45</span>
+                                        <span class="text-end">0.7890</span>
+                                    </div>
+                                    <div class="order-book-item sell-order">
+                                        <span>43,570.12</span>
+                                        <span class="text-end">0.1234</span>
+                                    </div>
+                                    <div class="order-book-item sell-order">
+                                        <span>43,571.23</span>
+                                        <span class="text-end">0.5678</span>
+                                    </div>
+                                    <div class="order-book-item sell-order">
+                                        <span>43,572.34</span>
+                                        <span class="text-end">0.9012</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Order Form & Recent Trades -->
+            <div class="col-lg-4">
+                <!-- Order Form -->
+                <div class="card crypto-card mb-4">
+                    <div class="card-body">
+                        <h5 class="mb-3">Place Order</h5>
+                        
+                        <!-- Order Type Tabs -->
+                        <ul class="nav nav-tabs order-tabs mb-3" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active buy" data-bs-toggle="tab" data-bs-target="#buy-tab">
+                                    Buy
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link sell" data-bs-toggle="tab" data-bs-target="#sell-tab">
+                                    Sell
+                                </button>
+                            </li>
+                        </ul>
+
+                        <!-- Tab Content -->
+                        <div class="tab-content">
+                            <!-- Buy Tab -->
+                            <div class="tab-pane fade show active" id="buy-tab">
+                                <form>
+                                    <div class="mb-3">
+                                        <label class="form-label">Order Type</label>
+                                        <select class="form-select">
+                                            <option>Market</option>
+                                            <option>Limit</option>
+                                            <option>Stop-Limit</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Amount (BTC)</label>
+                                        <input type="number" class="form-control" step="0.00000001" placeholder="0.00000000">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Price (USDT)</label>
+                                        <input type="number" class="form-control" step="0.01" placeholder="0.00">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Total (USDT)</label>
+                                        <input type="number" class="form-control" step="0.01" placeholder="0.00" readonly>
+                                    </div>
+                                    <button type="button" class="btn btn-success w-100 btn-buy">
+                                        <i class="bi bi-cart-plus me-2"></i>Buy BTC
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Sell Tab -->
+                            <div class="tab-pane fade" id="sell-tab">
+                                <form>
+                                    <div class="mb-3">
+                                        <label class="form-label">Order Type</label>
+                                        <select class="form-select">
+                                            <option>Market</option>
+                                            <option>Limit</option>
+                                            <option>Stop-Limit</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Amount (BTC)</label>
+                                        <input type="number" class="form-control" step="0.00000001" placeholder="0.00000000">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Price (USDT)</label>
+                                        <input type="number" class="form-control" step="0.01" placeholder="0.00">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Total (USDT)</label>
+                                        <input type="number" class="form-control" step="0.01" placeholder="0.00" readonly>
+                                    </div>
+                                    <button type="button" class="btn btn-danger w-100 btn-sell">
+                                        <i class="bi bi-cart-dash me-2"></i>Sell BTC
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wallet Balance -->
+                <div class="card crypto-card mb-4">
+                    <div class="card-body">
+                        <h5 class="mb-3">Your Balance</h5>
+                        <div class="balance-card mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="crypto-icon me-2">BTC</div>
+                                    <span>Bitcoin</span>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold">0.12345678</div>
+                                    <small class="text-muted">$5,382.45</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="balance-card mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="crypto-icon me-2" style="background: linear-gradient(45deg, #26a17b, #1ba27a);">USDT</div>
+                                    <span>Tether</span>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold">10,234.56</div>
+                                    <small class="text-muted">$10,234.56</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="balance-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="crypto-icon me-2" style="background: linear-gradient(45deg, #627eea, #627eea);">ETH</div>
+                                    <span>Ethereum</span>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold">2.34567890</div>
+                                    <small class="text-muted">$4,691.36</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Trades -->
+                <div class="card crypto-card">
+                    <div class="card-body">
+                        <h5 class="mb-3">Recent Trades</h5>
+                        <div class="recent-trades">
+                            <div class="trade-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="trade-price buy">43,567.89</span>
+                                    <span class="text-muted">0.1234</span>
+                                    <span class="text-muted small">12:34:56</span>
+                                </div>
+                            </div>
+                            <div class="trade-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="trade-price sell">43,568.90</span>
+                                    <span class="text-muted">0.5678</span>
+                                    <span class="text-muted small">12:34:45</span>
+                                </div>
+                            </div>
+                            <div class="trade-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="trade-price buy">43,566.78</span>
+                                    <span class="text-muted">0.2345</span>
+                                    <span class="text-muted small">12:34:34</span>
+                                </div>
+                            </div>
+                            <div class="trade-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="trade-price sell">43,569.45</span>
+                                    <span class="text-muted">0.8901</span>
+                                    <span class="text-muted small">12:34:23</span>
+                                </div>
+                            </div>
+                            <div class="trade-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="trade-price buy">43,565.45</span>
+                                    <span class="text-muted">0.4567</span>
+                                    <span class="text-muted small">12:34:12</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-crypto">
+                <div class="modal-header modal-header-crypto">
+                    <h5 class="modal-title">Login to CryptoExchange</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body modal-body-crypto">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" placeholder="Enter your email">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" placeholder="Enter your password">
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label" for="rememberMe">Remember me</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 btn-gradient">Login</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <small>Don't have an account? <a href="#" onclick="showRegisterModal()">Register</a></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal fade" id="registerModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-crypto">
+                <div class="modal-header modal-header-crypto">
+                    <h5 class="modal-title">Create Account</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body modal-body-crypto">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" placeholder="Choose a username">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" placeholder="Enter your email">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" placeholder="Create a password">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" placeholder="Confirm your password">
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="agreeTerms">
+                            <label class="form-check-label" for="agreeTerms">I agree to the Terms and Conditions</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 btn-gradient">Register</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <small>Already have an account? <a href="#" onclick="showLoginModal()">Login</a></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Modal functions
+        function showLoginModal() {
+            const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+            loginModal.show();
+        }
+        
+        function showRegisterModal() {
+            const registerModal = new bootstrap.Modal(document.getElementById('registerModal'));
+            registerModal.show();
+        }
+        
+        // Timeframe selector
+        document.querySelectorAll('.timeframe-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        
+        // Order form calculations
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('input', function() {
+                // Calculate total based on amount and price
+                const form = this.closest('form');
+                const amount = form.querySelector('input[step="0.00000001"]')?.value || 0;
+                const price = form.querySelector('input[step="0.01"]')?.value || 0;
+                const total = (parseFloat(amount) * parseFloat(price)).toFixed(2);
+                
+                const totalInput = form.querySelector('input[readonly]');
+                if (totalInput) {
+                    totalInput.value = total;
+                }
+            });
+        });
+        
+        // Simulate real-time price updates
+        setInterval(() => {
+            const priceElement = document.querySelector('.price-ticker');
+            if (priceElement) {
+                const currentPrice = parseFloat(priceElement.textContent.replace('$', '').replace(',', ''));
+                const change = (Math.random() - 0.5) * 100;
+                const newPrice = currentPrice + change;
+                priceElement.textContent = '$' + newPrice.toFixed(2).toLocaleString();
+                
+                // Update price change
+                const changeElement = document.querySelector('.price-change');
+                const changePercent = (change / currentPrice * 100).toFixed(2);
+                changeElement.className = 'price-change ' + (change >= 0 ? 'positive' : 'negative');
+                changeElement.innerHTML = `<i class="bi bi-arrow-${change >= 0 ? 'up' : 'down'}"></i> ${change >= 0 ? '+' : ''}${changePercent}% (24h)`;
+            }
+        }, 5000);
+        
+        // Add hover effects to cards
+        document.querySelectorAll('.crypto-card').forEach(card => {
+            card.classList.add('hover-lift');
+        });
+    </script>
+</body>
+</html>

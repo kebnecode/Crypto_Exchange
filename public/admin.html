@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - CryptoExchange</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">CryptoExchange Admin</div>
+        <nav class="nav-menu">
+            <a href="#" class="nav-link active" data-page="dashboard">Dashboard</a>
+            <a href="#" class="nav-link" data-page="users">Users</a>
+            <a href="#" class="nav-link" data-page="orders">Orders</a>
+            <a href="#" class="nav-link" data-page="withdrawals">Withdrawals</a>
+            <a href="#" class="nav-link" data-page="trading">Trading</a>
+            <a href="#" class="nav-link" data-page="analytics">Analytics</a>
+            <a href="#" class="nav-link" data-page="logs">System Logs</a>
+            <div id="user-info">
+                <span id="admin-username">Admin</span>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-menu">
+                <a href="#" class="sidebar-item active" data-page="dashboard">
+                    <i class="icon-dashboard"></i> Dashboard
+                </a>
+                <a href="#" class="sidebar-item" data-page="users">
+                    <i class="icon-users"></i> User Management
+                </a>
+                <a href="#" class="sidebar-item" data-page="orders">
+                    <i class="icon-orders"></i> Order Management
+                </a>
+                <a href="#" class="sidebar-item" data-page="withdrawals">
+                    <i class="icon-withdrawals"></i> Withdrawals
+                </a>
+                <a href="#" class="sidebar-item" data-page="trading">
+                    <i class="icon-trading"></i> Trading Pairs
+                </a>
+                <a href="#" class="sidebar-item" data-page="cryptocurrencies">
+                    <i class="icon-crypto"></i> Cryptocurrencies
+                </a>
+                <a href="#" class="sidebar-item" data-page="analytics">
+                    <i class="icon-analytics"></i> Analytics
+                </a>
+                <a href="#" class="sidebar-item" data-page="logs">
+                    <i class="icon-logs"></i> System Logs
+                </a>
+            </div>
+        </aside>
+
+        <main class="main-content" id="main-content">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Loading admin panel...</p>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-icon.users {
+            background: rgba(0, 212, 170, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .stat-icon.trades {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--success-color);
+        }
+        
+        .stat-icon.volume {
+            background: rgba(255, 165, 2, 0.1);
+            color: var(--warning-color);
+        }
+        
+        .stat-icon.orders {
+            background: rgba(255, 71, 87, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .admin-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .section-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .section-content {
+            padding: 1.5rem;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .data-table th {
+            background: var(--accent-color);
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        
+        .data-table tr:hover {
+            background: var(--hover-bg);
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-badge.active {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--success-color);
+        }
+        
+        .status-badge.pending {
+            background: rgba(255, 165, 2, 0.1);
+            color: var(--warning-color);
+        }
+        
+        .status-badge.suspended {
+            background: rgba(255, 165, 2, 0.1);
+            color: var(--warning-color);
+        }
+        
+        .status-badge.banned {
+            background: rgba(255, 71, 87, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .status-badge.completed {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--success-color);
+        }
+        
+        .status-badge.failed {
+            background: rgba(255, 71, 87, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+        
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 0.75rem;
+            background: var(--accent-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+        }
+        
+        .filter-select {
+            padding: 0.75rem;
+            background: var(--accent-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 1rem;
+            background: var(--accent-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .page-btn:hover,
+        .page-btn.active {
+            background: var(--primary-color);
+            color: var(--text-primary);
+            border-color: var(--primary-color);
+        }
+        
+        .loading-spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+            color: var(--text-secondary);
+        }
+        
+        .chart-container {
+            height: 400px;
+            margin: 1.5rem 0;
+        }
+        
+        .modal {
+            position: fixed;
+            z-index: 3000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+        }
+        
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 600px;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .close {
+            color: var(--text-secondary);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: var(--text-primary);
+        }
+    </style>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        class AdminPanel {
+            constructor() {
+                this.baseURL = 'http://localhost:8000';
+                this.token = localStorage.getItem('authToken');
+                this.currentPage = 'dashboard';
+                this.init();
+            }
+            
+            init() {
+                this.setupEventListeners();
+                this.checkAuth();
+                this.loadPage('dashboard');
+            }
+            
+            setupEventListeners() {
+                document.addEventListener('click', (e) => {
+                    if (e.target.closest('.nav-link') || e.target.closest('.sidebar-item')) {
+                        const page = e.target.closest('[data-page]').dataset.page;
+                        this.loadPage(page);
+                    }
+                });
+            }
+            
+            checkAuth() {
+                if (!this.token) {
+                    window.location.href = 'index.html';
+                    return;
+                }
+                
+                // Verify admin role
+                fetch(`${this.baseURL}/auth/profile`, {
+                    headers: {
+                        'Authorization': `Bearer ${this.token}`
+                    }
+                }).then(response => response.json())
+                .then(data => {
+                    if (!data.success || data.data.role !== 'admin') {
+                        window.location.href = 'index.html';
+                    } else {
+                        document.getElementById('admin-username').textContent = data.data.username;
+                    }
+                })
+                .catch(error => {
+                    console.error('Auth check failed:', error);
+                    window.location.href = 'index.html';
+                });
+            }
+            
+            async apiRequest(endpoint, options = {}) {
+                const url = `${this.baseURL}/admin${endpoint}`;
+                const config = {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${this.token}`,
+                        ...options.headers
+                    },
+                    ...options
+                };
+                
+                try {
+                    const response = await fetch(url, config);
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Request failed');
+                    }
+                    
+                    return data;
+                } catch (error) {
+                    console.error('API Error:', error);
+                    this.showNotification(error.message, 'error');
+                    throw error;
+                }
+            }
+            
+            async loadPage(page) {
+                this.currentPage = page;
+                
+                // Update navigation
+                document.querySelectorAll('.nav-link, .sidebar-item').forEach(link => {
+                    link.classList.toggle('active', link.dataset.page === page);
+                });
+                
+                const mainContent = document.getElementById('main-content');
+                mainContent.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading...</p></div>';
+                
+                try {
+                    switch (page) {
+                        case 'dashboard':
+                            await this.loadDashboard();
+                            break;
+                        case 'users':
+                            await this.loadUsers();
+                            break;
+                        case 'orders':
+                            await this.loadOrders();
+                            break;
+                        case 'withdrawals':
+                            await this.loadWithdrawals();
+                            break;
+                        case 'trading':
+                            await this.loadTradingPairs();
+                            break;
+                        case 'cryptocurrencies':
+                            await this.loadCryptocurrencies();
+                            break;
+                        case 'analytics':
+                            await this.loadAnalytics();
+                            break;
+                        case 'logs':
+                            await this.loadSystemLogs();
+                            break;
+                    }
+                } catch (error) {
+                    mainContent.innerHTML = `<div class="error-message">Failed to load page: ${error.message}</div>`;
+                }
+            }
+            
+            async loadDashboard() {
+                const response = await this.apiRequest('/dashboard');
+                const data = response.data;
+                
+                document.getElementById('main-content').innerHTML = `
+                    <h1>Admin Dashboard</h1>
+                    
+                    <div class="admin-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon users">👥</div>
+                            <div class="stat-value">${data.stats.total_users.toLocaleString()}</div>
+                            <div class="stat-label">Total Users</div>
+                            <div class="stat-label">+${data.stats.active_users_24h} active in 24h</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon trades">📊</div>
+                            <div class="stat-value">${data.stats.total_trades_24h.toLocaleString()}</div>
+                            <div class="stat-label">Trades (24h)</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon volume">💰</div>
+                            <div class="stat-value">$${(data.stats.total_volume_24h || 0).toLocaleString()}</div>
+                            <div class="stat-label">Volume (24h)</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon orders">📋</div>
+                            <div class="stat-value">${data.stats.open_orders.toLocaleString()}</div>
+                            <div class="stat-label">Open Orders</div>
+                            <div class="stat-label">of ${data.stats.total_orders.toLocaleString()} total</div>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-section">
+                        <div class="section-header">
+                            <h2>Recent Activity</h2>
+                        </div>
+                        <div class="section-content">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                                <div>
+                                    <h3>Recent Trades</h3>
+                                    <div class="recent-list">
+                                        ${data.recent_trades.slice(0, 5).map(trade => `
+                                            <div class="list-item">
+                                                <span>${trade.symbol}</span>
+                                                <span>$${parseFloat(trade.price).toFixed(2)}</span>
+                                                <span>${trade.username}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <h3>Recent Users</h3>
+                                    <div class="recent-list">
+                                        ${data.recent_users.slice(0, 5).map(user => `
+                                            <div class="list-item">
+                                                <span>${user.username}</span>
+                                                <span>${user.email}</span>
+                                                <span>${new Date(user.created_at).toLocaleDateString()}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            async loadUsers() {
+                const response = await this.apiRequest('/users');
+                const data = response.data;
+                
+                document.getElementById('main-content').innerHTML = `
+                    <h1>User Management</h1>
+                    
+                    <div class="search-bar">
+                        <input type="text" class="search-input" placeholder="Search users..." id="user-search">
+                        <select class="filter-select" id="user-status-filter">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="suspended">Suspended</option>
+                            <option value="banned">Banned</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="adminPanel.filterUsers()">Search</button>
+                    </div>
+                    
+                    <div class="admin-section">
+                        <div class="section-content">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Username</th>
+                                        <th>Email</th>
+                                        <th>Status</th>
+                                        <th>Role</th>
+                                        <th>KYC Verified</th>
+                                        <th>2FA Enabled</th>
+                                        <th>Joined</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.users.map(user => `
+                                        <tr>
+                                            <td>${user.id}</td>
+                                            <td>${user.username}</td>
+                                            <td>${user.email}</td>
+                                            <td><span class="status-badge ${user.status}">${user.status}</span></td>
+                                            <td>${user.role}</td>
+                                            <td>${user.kyc_verified ? '✅' : '❌'}</td>
+                                            <td>${user.two_factor_enabled ? '✅' : '❌'}</td>
+                                            <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                                            <td>
+                                                <div class="action-buttons">
+                                                    ${user.status === 'active' ? 
+                                                        `<button class="btn btn-small btn-warning" onclick="adminPanel.updateUserStatus(${user.id}, 'suspended')">Suspend</button>` :
+                                                        `<button class="btn btn-small btn-success" onclick="adminPanel.updateUserStatus(${user.id}, 'active')">Activate</button>`
+                                                    }
+                                                    <button class="btn btn-small btn-danger" onclick="adminPanel.updateUserStatus(${user.id}, 'banned')">Ban</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            async loadWithdrawals() {
+                const response = await this.apiRequest('/withdrawals?status=pending');
+                const withdrawals = response.data;
+                
+                document.getElementById('main-content').innerHTML = `
+                    <h1>Withdrawal Management</h1>
+                    
+                    <div class="admin-section">
+                        <div class="section-header">
+                            <h2>Pending Withdrawals (${withdrawals.length})</h2>
+                        </div>
+                        <div class="section-content">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>User</th>
+                                        <th>Currency</th>
+                                        <th>Amount</th>
+                                        <th>Fee</th>
+                                        <th>To Address</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${withdrawals.map(withdrawal => `
+                                        <tr>
+                                            <td>${withdrawal.id}</td>
+                                            <td>${withdrawal.username}</td>
+                                            <td>${withdrawal.symbol}</td>
+                                            <td>${withdrawal.amount}</td>
+                                            <td>${withdrawal.fee}</td>
+                                            <td><code>${withdrawal.to_address.substring(0, 20)}...</code></td>
+                                            <td>${new Date(withdrawal.created_at).toLocaleString()}</td>
+                                            <td>
+                                                <div class="action-buttons">
+                                                    <button class="btn btn-small btn-success" onclick="adminPanel.approveWithdrawal(${withdrawal.id})">Approve</button>
+                                                    <button class="btn btn-small btn-danger" onclick="adminPanel.rejectWithdrawal(${withdrawal.id})">Reject</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            async updateUserStatus(userId, status) {
+                try {
+                    await this.apiRequest(`/users/${userId}/status`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ status })
+                    });
+                    
+                    this.showNotification('User status updated successfully', 'success');
+                    this.loadUsers();
+                } catch (error) {
+                    console.error('Failed to update user status:', error);
+                }
+            }
+            
+            async approveWithdrawal(withdrawalId) {
+                const txHash = prompt('Enter transaction hash (optional):');
+                
+                try {
+                    await this.apiRequest(`/withdrawals/${withdrawalId}/approve`, {
+                        method: 'POST',
+                        body: JSON.stringify({ tx_hash: txHash })
+                    });
+                    
+                    this.showNotification('Withdrawal approved successfully', 'success');
+                    this.loadWithdrawals();
+                } catch (error) {
+                    console.error('Failed to approve withdrawal:', error);
+                }
+            }
+            
+            async rejectWithdrawal(withdrawalId) {
+                const reason = prompt('Enter rejection reason:');
+                
+                if (!reason) return;
+                
+                try {
+                    await this.apiRequest(`/withdrawals/${withdrawalId}/reject`, {
+                        method: 'POST',
+                        body: JSON.stringify({ reason })
+                    });
+                    
+                    this.showNotification('Withdrawal rejected successfully', 'success');
+                    this.loadWithdrawals();
+                } catch (error) {
+                    console.error('Failed to reject withdrawal:', error);
+                }
+            }
+            
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 5000);
+            }
+        }
+        
+        // Initialize admin panel
+        const adminPanel = new AdminPanel();
+        
+        function logout() {
+            localStorage.removeItem('authToken');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

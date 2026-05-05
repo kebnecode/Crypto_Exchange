@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoExchange - Advanced Cryptocurrency Trading Platform</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">CryptoExchange</div>
+        <nav class="nav-menu">
+            <a href="#" class="nav-link active" data-page="trading">Trading</a>
+            <a href="#" class="nav-link" data-page="wallet">Wallet</a>
+            <a href="#" class="nav-link" data-page="orders">Orders</a>
+            <a href="#" class="nav-link" data-page="profile">Profile</a>
+            <div id="auth-buttons">
+                <button class="btn btn-primary" onclick="showLoginModal()">Login</button>
+                <button class="btn btn-secondary" onclick="showRegisterModal()">Register</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-menu">
+                <a href="#" class="sidebar-item active">
+                    <i class="icon-chart"></i> Trading
+                </a>
+                <a href="#" class="sidebar-item">
+                    <i class="icon-wallet"></i> Wallet
+                </a>
+                <a href="#" class="sidebar-item">
+                    <i class="icon-orders"></i> Orders
+                </a>
+                <a href="#" class="sidebar-item">
+                    <i class="icon-staking"></i> Staking
+                </a>
+                <a href="#" class="sidebar-item">
+                    <i class="icon-competition"></i> Competitions
+                </a>
+                <a href="#" class="sidebar-item">
+                    <i class="icon-referral"></i> Referral
+                </a>
+                <a href="#" class="sidebar-item">
+                    <i class="icon-api"></i> API
+                </a>
+                <a href="#" class="sidebar-item">
+                    <i class="icon-settings"></i> Settings
+                </a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="trading-container">
+                <div class="trading-section market-overview">
+                    <h3>Markets</h3>
+                    <div id="market-pairs">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+                
+                <div class="trading-section">
+                    <div class="chart-container">
+                        <div class="chart-controls">
+                            <button class="timeframe-btn active" data-timeframe="1m">1m</button>
+                            <button class="timeframe-btn" data-timeframe="5m">5m</button>
+                            <button class="timeframe-btn" data-timeframe="15m">15m</button>
+                            <button class="timeframe-btn" data-timeframe="1h">1h</button>
+                            <button class="timeframe-btn" data-timeframe="1d">1d</button>
+                        </div>
+                        <canvas id="trading-chart" width="800" height="400"></canvas>
+                    </div>
+                    
+                    <div class="order-book">
+                        <div class="order-book-header">Order Book</div>
+                        <div class="order-book-content">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div>
+                                    <h4>Bids</h4>
+                                    <table class="order-book-table" id="order-book-bids">
+                                        <tr><th>Price</th><th>Quantity</th><th>Total</th></tr>
+                                    </table>
+                                </div>
+                                <div>
+                                    <h4>Asks</h4>
+                                    <table class="order-book-table" id="order-book-asks">
+                                        <tr><th>Price</th><th>Quantity</th><th>Total</th></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="trading-section">
+                    <div class="order-form">
+                        <div id="selected-pair">
+                            <h2>Select a trading pair</h2>
+                        </div>
+                        
+                        <div class="order-tabs">
+                            <button class="tab-btn buy active" data-side="buy">Buy</button>
+                            <button class="tab-btn sell" data-side="sell">Sell</button>
+                        </div>
+                        
+                        <form id="order-form" data-side="buy">
+                            <div class="form-group">
+                                <label class="form-label">Order Type</label>
+                                <select class="form-input" name="type">
+                                    <option value="limit">Limit</option>
+                                    <option value="market">Market</option>
+                                    <option value="stop_limit">Stop Limit</option>
+                                    <option value="iceberg">Iceberg</option>
+                                    <option value="trailing_stop">Trailing Stop</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" class="form-input" name="quantity" step="0.00000001" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Price</label>
+                                <input type="number" class="form-input" name="price" step="0.01">
+                            </div>
+                            
+                            <div class="form-group stop-price-group" style="display: none;">
+                                <label class="form-label">Stop Price</label>
+                                <input type="number" class="form-input" name="stop_price" step="0.01">
+                            </div>
+                            
+                            <div class="form-group iceberg-group" style="display: none;">
+                                <label class="form-label">Display Quantity</label>
+                                <input type="number" class="form-input" name="display_quantity" step="0.00000001">
+                            </div>
+                            
+                            <div class="form-group trailing-group" style="display: none;">
+                                <label class="form-label">Trailing %</label>
+                                <input type="number" class="form-input" name="trailing_percentage" step="0.1" min="0.1" max="50">
+                            </div>
+                            
+                            <button type="submit" class="btn btn-block btn-success">Buy</button>
+                        </form>
+                    </div>
+                    
+                    <div class="recent-trades">
+                        <h4>Recent Trades</h4>
+                        <div class="trades-list" id="recent-trades-list">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Login</h3>
+                <span class="close" onclick="closeModal('login-modal')">&times;</span>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="register-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Register</h3>
+                <span class="close" onclick="closeModal('register-modal')">&times;</span>
+            </div>
+            <form id="register-form">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-input" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Referral Code (Optional)</label>
+                    <input type="text" class="form-input" name="referral_code">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .modal {
+            position: fixed;
+            z-index: 3000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+        }
+        
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 15% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 400px;
+            max-width: 90%;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+        }
+        
+        .close {
+            color: var(--text-secondary);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: var(--text-primary);
+        }
+        
+        .modal-content form {
+            padding: 1.5rem;
+        }
+        
+        .price-up {
+            color: var(--success-color) !important;
+            animation: pulse 0.5s ease;
+        }
+        
+        .price-down {
+            color: var(--danger-color) !important;
+            animation: pulse 0.5s ease;
+        }
+        
+        .trade-price.buy {
+            color: var(--success-color);
+        }
+        
+        .trade-price.sell {
+            color: var(--danger-color);
+        }
+        
+        .bid-price {
+            color: var(--success-color);
+        }
+        
+        .ask-price {
+            color: var(--danger-color);
+        }
+        
+        .order-item {
+            background: var(--accent-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .order-info {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .order-side.buy {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+        
+        .order-side.sell {
+            color: var(--danger-color);
+            font-weight: 600;
+        }
+        
+        .order-type {
+            background: var(--hover-bg);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        
+        .order-details {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+    </style>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Modal functions
+        function showLoginModal() {
+            document.getElementById('login-modal').style.display = 'block';
+        }
+        
+        function showRegisterModal() {
+            document.getElementById('register-modal').style.display = 'block';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Handle login form
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const loginData = {
+                email: formData.get('email'),
+                password: formData.get('password')
+            };
+            
+            try {
+                const response = await fetch(`${app.baseURL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(loginData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    localStorage.setItem('authToken', result.data.token);
+                    app.token = result.data.token;
+                    app.user = result.data.user;
+                    
+                    closeModal('login-modal');
+                    app.showNotification('Login successful', 'success');
+                    updateAuthUI();
+                    
+                    // Load user-specific data
+                    app.loadUserOrders();
+                } else {
+                    app.showNotification(result.error || 'Login failed', 'error');
+                }
+            } catch (error) {
+                app.showNotification('Login failed: ' + error.message, 'error');
+            }
+        });
+        
+        // Handle register form
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const registerData = {
+                username: formData.get('username'),
+                email: formData.get('email'),
+                password: formData.get('password'),
+                referral_code: formData.get('referral_code')
+            };
+            
+            try {
+                const response = await fetch(`${app.baseURL}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(registerData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    localStorage.setItem('authToken', result.data.token);
+                    app.token = result.data.token;
+                    app.user = result.data.user;
+                    
+                    closeModal('register-modal');
+                    app.showNotification('Registration successful', 'success');
+                    updateAuthUI();
+                    
+                    // Load user-specific data
+                    app.loadUserOrders();
+                } else {
+                    app.showNotification(result.error || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                app.showNotification('Registration failed: ' + error.message, 'error');
+            }
+        });
+        
+        // Update auth UI
+        function updateAuthUI() {
+            const authButtons = document.getElementById('auth-buttons');
+            
+            if (app.user) {
+                authButtons.innerHTML = `
+                    <span>Welcome, ${app.user.username}</span>
+                    <button class="btn btn-secondary" onclick="logout()">Logout</button>
+                `;
+            } else {
+                authButtons.innerHTML = `
+                    <button class="btn btn-primary" onclick="showLoginModal()">Login</button>
+                    <button class="btn btn-secondary" onclick="showRegisterModal()">Register</button>
+                `;
+            }
+        }
+        
+        // Logout function
+        function logout() {
+            localStorage.removeItem('authToken');
+            app.token = null;
+            app.user = null;
+            updateAuthUI();
+            app.showNotification('Logged out successfully', 'success');
+        }
+        
+        // Handle order type changes
+        document.querySelector('select[name="type"]').addEventListener('change', (e) => {
+            const stopPriceGroup = document.querySelector('.stop-price-group');
+            const icebergGroup = document.querySelector('.iceberg-group');
+            const trailingGroup = document.querySelector('.trailing-group');
+            const priceInput = document.querySelector('input[name="price"]');
+            
+            // Hide all optional fields
+            stopPriceGroup.style.display = 'none';
+            icebergGroup.style.display = 'none';
+            trailingGroup.style.display = 'none';
+            
+            switch(e.target.value) {
+                case 'market':
+                    priceInput.parentElement.style.display = 'none';
+                    break;
+                case 'stop_limit':
+                    stopPriceGroup.style.display = 'block';
+                    break;
+                case 'iceberg':
+                    icebergGroup.style.display = 'block';
+                    break;
+                case 'trailing_stop':
+                    trailingGroup.style.display = 'block';
+                    break;
+                default:
+                    priceInput.parentElement.style.display = 'block';
+            }
+        });
+        
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const loginModal = document.getElementById('login-modal');
+            const registerModal = document.getElementById('register-modal');
+            
+            if (event.target === loginModal) {
+                loginModal.style.display = 'none';
+            }
+            if (event.target === registerModal) {
+                registerModal.style.display = 'none';
+            }
+        }
+        
+        // Check for existing token on load
+        if (app.token) {
+            updateAuthUI();
+        }
+    </script>
+</body>
+</html>

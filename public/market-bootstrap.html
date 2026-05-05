@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market - CryptoExchange Professional Trading Platform</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/bootstrap-custom.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .market-stats-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .market-stats-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #0d6efd, #00d4aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .trending-coin-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .trending-coin-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .coin-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #0d6efd, #00d4aa);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+        
+        .coin-row {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .coin-row:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .coin-row.selected {
+            background: linear-gradient(135deg, rgba(13, 110, 253, 0.1), rgba(0, 212, 170, 0.1));
+            border-left: 4px solid #0d6efd;
+        }
+        
+        .price-positive {
+            color: #198754;
+            font-weight: 600;
+        }
+        
+        .price-negative {
+            color: #dc3545;
+            font-weight: 600;
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-results.show {
+            display: block;
+        }
+        
+        .search-result-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .search-result-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .technical-indicator {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .technical-indicator:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .indicator-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0d6efd;
+        }
+        
+        .indicator-signal {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .signal-buy {
+            background: rgba(25, 135, 84, 0.1);
+            color: #198754;
+        }
+        
+        .signal-sell {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+        
+        .signal-hold {
+            background: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+        
+        .price-alert-item {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .price-alert-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-placeholder {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 1.2rem;
+            border: 2px dashed #dee2e6;
+        }
+    </style>
+</head>
+<body class="gradient-bg">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light glass-effect sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="index-bootstrap.html">
+                <i class="bi bi-currency-bitcoin me-2"></i>
+                <span class="crypto-gradient">CryptoExchange</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index-bootstrap.html">
+                            <i class="bi bi-graph-up me-1"></i> Trading
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">
+                            <i class="bi bi-bar-chart me-1"></i> Market
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="wallet-bootstrap.html">
+                            <i class="bi bi-wallet2 me-1"></i> Wallet
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="orders-bootstrap.html">
+                            <i class="bi bi-list-ul me-1"></i> Orders
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <span class="badge bg-success">Connected</span>
+                    </div>
+                    <button class="btn btn-outline-primary btn-sm me-2">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                    </button>
+                    <button class="btn btn-primary btn-sm">
+                        <i class="bi bi-person-plus me-1"></i> Register
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid py-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="text-white mb-3">
+                    <i class="bi bi-graph-up-arrow me-2"></i>
+                    Cryptocurrency Market
+                </h1>
+                <p class="text-white-50">Real-time market data, trends, and analysis</p>
+            </div>
+        </div>
+
+        <!-- Global Market Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="market-stats-card">
+                    <div class="stat-value">$2.4T</div>
+                    <div class="text-muted">Market Cap</div>
+                    <div class="price-positive small mt-1">
+                        <i class="bi bi-arrow-up"></i> +3.2%
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="market-stats-card">
+                    <div class="stat-value">$89.2B</div>
+                    <div class="text-muted">24h Volume</div>
+                    <div class="price-positive small mt-1">
+                        <i class="bi bi-arrow-up"></i> +5.7%
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="market-stats-card">
+                    <div class="stat-value">52.3%</div>
+                    <div class="text-muted">BTC Dominance</div>
+                    <div class="price-negative small mt-1">
+                        <i class="bi bi-arrow-down"></i> -0.8%
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="market-stats-card">
+                    <div class="stat-value">10,847</div>
+                    <div class="text-muted">Active Coins</div>
+                    <div class="price-positive small mt-1">
+                        <i class="bi bi-arrow-up"></i> +2.1%
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="search-container">
+                    <input type="text" class="form-control form-control-lg" placeholder="Search cryptocurrencies..." id="coinSearch">
+                    <div class="search-results" id="searchResults">
+                        <!-- Search results will appear here -->
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2">
+                    <select class="form-select">
+                        <option>Market Cap</option>
+                        <option>Volume</option>
+                        <option>Price</option>
+                        <option>24h Change</option>
+                    </select>
+                    <select class="form-select">
+                        <option>All Categories</option>
+                        <option>DeFi</option>
+                        <option>NFT</option>
+                        <option>Gaming</option>
+                        <option>Layer 1</option>
+                    </select>
+                    <button class="btn btn-primary">
+                        <i class="bi bi-funnel"></i> Filter
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trending Coins -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="text-white">
+                        <i class="bi bi-fire me-2"></i>
+                        Trending Coins 🔥
+                    </h3>
+                    <button class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="trending-coin-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="coin-icon me-2">BTC</div>
+                                    <div>
+                                        <div class="fw-bold">Bitcoin</div>
+                                        <div class="text-muted small">BTC</div>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold">$43,567</div>
+                                    <div class="price-positive small">+2.3%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="trending-coin-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="coin-icon me-2" style="background: linear-gradient(45deg, #627eea, #627eea);">ETH</div>
+                                    <div>
+                                        <div class="fw-bold">Ethereum</div>
+                                        <div class="text-muted small">ETH</div>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold">$2,234</div>
+                                    <div class="price-positive small">+1.8%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="trending-coin-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="coin-icon me-2" style="background: linear-gradient(45deg, #26a17b, #1ba27a);">USDT</div>
+                                    <div>
+                                        <div class="fw-bold">Tether</div>
+                                        <div class="text-muted small">USDT</div>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold">$1.00</div>
+                                    <div class="text-muted small">0.0%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="trending-coin-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="coin-icon me-2" style="background: linear-gradient(45deg, #f0b90b, #f0b90b);">BNB</div>
+                                    <div>
+                                        <div class="fw-bold">Binance Coin</div>
+                                        <div class="text-muted small">BNB</div>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold">$312</div>
+                                    <div class="price-negative small">-0.5%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Row -->
+        <div class="row">
+            <!-- Left Column - Top Coins -->
+            <div class="col-lg-8">
+                <div class="card crypto-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="mb-0">Top Cryptocurrencies</h4>
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-outline-primary btn-sm active">100</button>
+                                <button class="btn btn-outline-primary btn-sm">50</button>
+                                <button class="btn btn-outline-primary btn-sm">25</button>
+                            </div>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Name</th>
+                                        <th>Price</th>
+                                        <th>24h Change</th>
+                                        <th>Market Cap</th>
+                                        <th>Volume (24h)</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="coin-row">
+                                        <td><strong>1</strong></td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="coin-icon me-2">BTC</div>
+                                                <div>
+                                                    <div class="fw-bold">Bitcoin</div>
+                                                    <div class="text-muted small">BTC</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>$43,567.89</td>
+                                        <td class="price-positive">+2.34%</td>
+                                        <td>$850.2B</td>
+                                        <td>$23.4B</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary">Trade</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="coin-row">
+                                        <td><strong>2</strong></td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="coin-icon me-2" style="background: linear-gradient(45deg, #627eea, #627eea);">ETH</div>
+                                                <div>
+                                                    <div class="fw-bold">Ethereum</div>
+                                                    <div class="text-muted small">ETH</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>$2,234.56</td>
+                                        <td class="price-positive">+1.87%</td>
+                                        <td>$268.1B</td>
+                                        <td>$12.8B</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary">Trade</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="coin-row">
+                                        <td><strong>3</strong></td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="coin-icon me-2" style="background: linear-gradient(45deg, #26a17b, #1ba27a);">USDT</div>
+                                                <div>
+                                                    <div class="fw-bold">Tether</div>
+                                                    <div class="text-muted small">USDT</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>$1.00</td>
+                                        <td class="text-muted">0.00%</td>
+                                        <td>$91.2B</td>
+                                        <td>$45.6B</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary">Trade</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="coin-row">
+                                        <td><strong>4</strong></td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="coin-icon me-2" style="background: linear-gradient(45deg, #f0b90b, #f0b90b);">BNB</div>
+                                                <div>
+                                                    <div class="fw-bold">Binance Coin</div>
+                                                    <div class="text-muted small">BNB</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>$312.45</td>
+                                        <td class="price-negative">-0.52%</td>
+                                        <td>$48.3B</td>
+                                        <td>$1.2B</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary">Trade</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="coin-row">
+                                        <td><strong>5</strong></td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="coin-icon me-2" style="background: linear-gradient(45deg, #1e88e5, #1e88e5);">ADA</div>
+                                                <div>
+                                                    <div class="fw-bold">Cardano</div>
+                                                    <div class="text-muted small">ADA</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>$0.6234</td>
+                                        <td class="price-positive">+3.21%</td>
+                                        <td>$21.8B</td>
+                                        <td>$0.8B</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary">Trade</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Technical Analysis & Alerts -->
+            <div class="col-lg-4">
+                <!-- Technical Analysis -->
+                <div class="card crypto-card mb-4">
+                    <div class="card-body">
+                        <h5 class="mb-3">Technical Analysis</h5>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="technical-indicator">
+                                    <div class="text-muted small">RSI (14)</div>
+                                    <div class="indicator-value">65.4</div>
+                                    <div class="indicator-signal signal-hold">Hold</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="technical-indicator">
+                                    <div class="text-muted small">MACD</div>
+                                    <div class="indicator-value">Buy</div>
+                                    <div class="indicator-signal signal-buy">Buy</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="technical-indicator">
+                                    <div class="text-muted small">BB Position</div>
+                                    <div class="indicator-value">Mid</div>
+                                    <div class="indicator-signal signal-hold">Hold</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="technical-indicator">
+                                    <div class="text-muted small">Stochastic</div>
+                                    <div class="indicator-value">72.1</div>
+                                    <div class="indicator-signal signal-sell">Sell</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <h6>Overall Signal</h6>
+                            <div class="alert alert-success">
+                                <i class="bi bi-graph-up-arrow me-2"></i>
+                                <strong>BUY</strong> - Confidence: 72%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Price Chart -->
+                <div class="card crypto-card mb-4">
+                    <div class="card-body">
+                        <h5 class="mb-3">Price Chart</h5>
+                        <div class="chart-placeholder">
+                            <i class="bi bi-graph-up me-2"></i>
+                            Interactive Chart
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button class="btn btn-sm btn-outline-primary active">1D</button>
+                            <button class="btn btn-sm btn-outline-primary">1W</button>
+                            <button class="btn btn-sm btn-outline-primary">1M</button>
+                            <button class="btn btn-sm btn-outline-primary">1Y</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Price Alerts -->
+                <div class="card crypto-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">Price Alerts</h5>
+                            <button class="btn btn-sm btn-primary">
+                                <i class="bi bi-plus-circle"></i> Add
+                            </button>
+                        </div>
+                        <div class="price-alert-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold">BTC > $45,000</div>
+                                    <div class="text-muted small">Bitcoin</div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-warning">Active</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="price-alert-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold">ETH < $2,000</div>
+                                    <div class="text-muted small">Ethereum</div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-warning">Active</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <small>No more alerts</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Search functionality
+        const searchInput = document.getElementById('coinSearch');
+        const searchResults = document.getElementById('searchResults');
+        
+        searchInput.addEventListener('input', function() {
+            const query = this.value.trim();
+            
+            if (query.length < 2) {
+                searchResults.classList.remove('show');
+                return;
+            }
+            
+            // Simulate search results
+            const mockResults = [
+                { symbol: 'BTC', name: 'Bitcoin', rank: 1 },
+                { symbol: 'ETH', name: 'Ethereum', rank: 2 },
+                { symbol: 'USDT', name: 'Tether', rank: 3 },
+                { symbol: 'BNB', name: 'Binance Coin', rank: 4 },
+                { symbol: 'ADA', name: 'Cardano', rank: 5 }
+            ];
+            
+            const filtered = mockResults.filter(coin => 
+                coin.name.toLowerCase().includes(query.toLowerCase()) ||
+                coin.symbol.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            if (filtered.length > 0) {
+                searchResults.innerHTML = filtered.map(coin => `
+                    <div class="search-result-item">
+                        <div class="coin-icon">${coin.symbol}</div>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">${coin.name}</div>
+                            <div class="text-muted small">${coin.symbol} • Rank #${coin.rank}</div>
+                        </div>
+                    </div>
+                `).join('');
+                searchResults.classList.add('show');
+            } else {
+                searchResults.innerHTML = '<div class="search-result-item">No results found</div>';
+                searchResults.classList.add('show');
+            }
+        });
+        
+        // Hide search results when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.classList.remove('show');
+            }
+        });
+        
+        // Coin row selection
+        document.querySelectorAll('.coin-row').forEach(row => {
+            row.addEventListener('click', function() {
+                document.querySelectorAll('.coin-row').forEach(r => r.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+        
+        // Trending coin cards
+        document.querySelectorAll('.trending-coin-card').forEach(card => {
+            card.addEventListener('click', function() {
+                // Simulate navigation to trading page
+                console.log('Navigate to trading for selected coin');
+            });
+        });
+        
+        // Simulate real-time price updates
+        setInterval(() => {
+            document.querySelectorAll('.price-positive, .price-negative').forEach(element => {
+                const currentValue = parseFloat(element.textContent.replace('%', '').replace('+', ''));
+                const change = (Math.random() - 0.5) * 0.5;
+                const newValue = currentValue + change;
+                
+                element.className = 'small mt-1 ' + (newValue >= 0 ? 'price-positive' : 'price-negative');
+                element.innerHTML = `<i class="bi bi-arrow-${newValue >= 0 ? 'up' : 'down'}"></i> ${newValue >= 0 ? '+' : ''}${newValue.toFixed(2)}%`;
+            });
+        }, 10000);
+        
+        // Technical indicators update
+        setInterval(() => {
+            const indicators = document.querySelectorAll('.indicator-value');
+            indicators.forEach(indicator => {
+                if (indicator.textContent === 'Buy' || indicator.textContent === 'Sell' || indicator.textContent === 'Hold') {
+                    const signals = ['Buy', 'Sell', 'Hold'];
+                    const randomSignal = signals[Math.floor(Math.random() * signals.length)];
+                    indicator.textContent = randomSignal;
+                    
+                    const signalElement = indicator.parentElement.querySelector('.indicator-signal');
+                    signalElement.className = 'indicator-signal signal-' + randomSignal.toLowerCase();
+                    signalElement.textContent = randomSignal;
+                } else {
+                    const currentValue = parseFloat(indicator.textContent);
+                    const change = (Math.random() - 0.5) * 5;
+                    indicator.textContent = (currentValue + change).toFixed(1);
+                }
+            });
+        }, 15000);
+    </script>
+</body>
+</html>

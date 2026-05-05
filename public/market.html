@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market - CryptoExchange</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">CryptoExchange</div>
+        <nav class="nav-menu">
+            <a href="index.html" class="nav-link">Trading</a>
+            <a href="wallet.html" class="nav-link">Wallet</a>
+            <a href="orders.html" class="nav-link">Orders</a>
+            <a href="profile.html" class="nav-link">Profile</a>
+            <div id="auth-buttons">
+                <button class="btn btn-primary" onclick="showLoginModal()">Login</button>
+                <button class="btn btn-secondary" onclick="showRegisterModal()">Register</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-menu">
+                <a href="index.html" class="sidebar-item">
+                    <i class="icon-chart"></i> Trading
+                </a>
+                <a href="market.html" class="sidebar-item active">
+                    <i class="icon-market"></i> Market
+                </a>
+                <a href="wallet.html" class="sidebar-item">
+                    <i class="icon-wallet"></i> Wallet
+                </a>
+                <a href="orders.html" class="sidebar-item">
+                    <i class="icon-orders"></i> Orders
+                </a>
+                <a href="staking.html" class="sidebar-item">
+                    <i class="icon-staking"></i> Staking
+                </a>
+                <a href="competitions.html" class="sidebar-item">
+                    <i class="icon-competition"></i> Competitions
+                </a>
+                <a href="referral.html" class="sidebar-item">
+                    <i class="icon-referral"></i> Referral
+                </a>
+                <a href="api.html" class="sidebar-item">
+                    <i class="icon-api"></i> API
+                </a>
+                <a href="settings.html" class="sidebar-item">
+                    <i class="icon-settings"></i> Settings
+                </a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <!-- Global Market Stats -->
+            <div class="market-overview">
+                <h1>Cryptocurrency Market</h1>
+                <div class="global-stats" id="global-stats">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="market-controls">
+                <div class="search-section">
+                    <div class="search-container">
+                        <input type="text" id="coin-search" class="search-input" placeholder="Search cryptocurrencies...">
+                        <div class="search-results" id="search-results"></div>
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <select class="filter-select" id="sort-select">
+                        <option value="market_cap_desc">Market Cap</option>
+                        <option value="volume_desc">Volume</option>
+                        <option value="price_desc">Price</option>
+                        <option value="change_desc">24h Change</option>
+                    </select>
+                    
+                    <select class="filter-select" id="category-select">
+                        <option value="">All Categories</option>
+                        <option value="defi">DeFi</option>
+                        <option value="nft">NFT</option>
+                        <option value="gaming">Gaming</option>
+                        <option value="metaverse">Metaverse</option>
+                        <option value="layer1">Layer 1</option>
+                        <option value="layer2">Layer 2</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Trending Coins -->
+            <div class="trending-section">
+                <div class="section-header">
+                    <h2>🔥 Trending Coins</h2>
+                    <button class="btn btn-small btn-outline" onclick="marketManager.loadTrendingCoins()">
+                        Refresh
+                    </button>
+                </div>
+                <div class="trending-container" id="trending-coins">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- Top Coins Table -->
+            <div class="coins-section">
+                <div class="section-header">
+                    <h2>Top Cryptocurrencies</h2>
+                    <div class="view-controls">
+                        <button class="btn btn-small btn-outline" onclick="marketManager.loadTopCoins()">
+                            Refresh
+                        </button>
+                        <button class="btn btn-small btn-outline" onclick="marketManager.toggleView()">
+                            Toggle View
+                        </button>
+                    </div>
+                </div>
+                <div class="coins-container" id="top-coins">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- Coin Details Panel -->
+            <div class="coin-details-panel" id="coin-details-panel">
+                <div class="panel-header">
+                    <h3>Coin Details</h3>
+                    <button class="close-btn" onclick="this.parentElement.parentElement.classList.remove('show')">×</button>
+                </div>
+                <div class="panel-content" id="coin-details">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- Technical Analysis Panel -->
+            <div class="technical-panel" id="technical-panel">
+                <div class="panel-header">
+                    <h3>Technical Analysis</h3>
+                    <div class="panel-controls">
+                        <div class="timeframe-selector">
+                            <button class="timeframe-btn active" data-timeframe="1h">1H</button>
+                            <button class="timeframe-btn" data-timeframe="4h">4H</button>
+                            <button class="timeframe-btn" data-timeframe="1d">1D</button>
+                            <button class="timeframe-btn" data-timeframe="1w">1W</button>
+                        </div>
+                        <button class="btn btn-small btn-primary" id="refresh-analysis-btn">
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="analysis-container" id="technical-analysis">
+                        <div class="spinner"></div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="market-chart" width="800" height="400"></canvas>
+                    </div>
+                    
+                    <div class="indicators-section">
+                        <h4>Technical Indicators</h4>
+                        <div class="indicator-toggles">
+                            <label class="indicator-toggle">
+                                <input type="checkbox" data-indicator="rsi" checked>
+                                <span>RSI</span>
+                            </label>
+                            <label class="indicator-toggle">
+                                <input type="checkbox" data-indicator="macd" checked>
+                                <span>MACD</span>
+                            </label>
+                            <label class="indicator-toggle">
+                                <input type="checkbox" data-indicator="bollinger" checked>
+                                <span>Bollinger Bands</span>
+                            </label>
+                            <label class="indicator-toggle">
+                                <input type="checkbox" data-indicator="stochastic">
+                                <span>Stochastic</span>
+                            </label>
+                        </div>
+                        <div class="indicators-display" id="indicators-display">
+                            <!-- Indicators will be rendered here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Price Alerts Section -->
+            <div class="alerts-section">
+                <div class="section-header">
+                    <h3>Price Alerts</h3>
+                    <button class="btn btn-primary" id="create-alert-btn">
+                        Create Alert
+                    </button>
+                </div>
+                <div class="alerts-container" id="price-alerts">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Price Alert Modal -->
+    <div id="price-alert-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Price Alert</h3>
+                <span class="close" onclick="this.parentElement.parentElement.style.display='none'">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="price-alert-form">
+                    <div class="form-group">
+                        <label class="form-label">Cryptocurrency</label>
+                        <input type="text" class="form-input" id="alert-coin" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Alert Condition</label>
+                        <select class="form-input" id="alert-condition" required>
+                            <option value="above">Price goes above</option>
+                            <option value="below">Price goes below</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Target Price (USD)</label>
+                        <input type="number" class="form-input" id="alert-price" step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Create Alert</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .market-overview {
+            margin-bottom: 2rem;
+        }
+        
+        .global-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .stat-item {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .stat-value.positive {
+            color: var(--success-color);
+        }
+        
+        .stat-value.negative {
+            color: var(--danger-color);
+        }
+        
+        .market-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+        
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .search-results.show {
+            display: block;
+        }
+        
+        .search-result {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .search-result:hover {
+            background: var(--hover-bg);
+        }
+        
+        .search-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+        }
+        
+        .search-info {
+            flex: 1;
+        }
+        
+        .search-name {
+            font-weight: 600;
+        }
+        
+        .search-symbol {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .filter-section {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .filter-select {
+            padding: 0.75rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+        }
+        
+        .trending-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .trending-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .trending-coin {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--accent-color);
+            border-radius: 8px;
+            transition: transform 0.2s ease;
+        }
+        
+        .trending-coin:hover {
+            transform: translateY(-2px);
+        }
+        
+        .trending-rank {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .coins-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        
+        .coins-container {
+            overflow-x: auto;
+        }
+        
+        .coin-row {
+            display: grid;
+            grid-template-columns: 60px 300px 120px 120px 150px 150px 120px;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            align-items: center;
+            transition: background 0.2s ease;
+        }
+        
+        .coin-row:hover {
+            background: var(--hover-bg);
+        }
+        
+        .coin-row.selected {
+            background: rgba(0, 212, 170, 0.1);
+            border-left: 3px solid var(--primary-color);
+        }
+        
+        .coin-rank {
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+        
+        .coin-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .coin-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+        
+        .coin-details {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .coin-name {
+            font-weight: 600;
+        }
+        
+        .coin-symbol {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .coin-price {
+            font-weight: 700;
+            text-align: right;
+        }
+        
+        .coin-change {
+            text-align: right;
+            font-weight: 600;
+        }
+        
+        .coin-change.positive {
+            color: var(--success-color);
+        }
+        
+        .coin-change.negative {
+            color: var(--danger-color);
+        }
+        
+        .coin-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .coin-details-panel,
+        .technical-panel {
+            position: fixed;
+            right: -400px;
+            top: 70px;
+            width: 400px;
+            height: calc(100vh - 70px);
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px 0 0 12px;
+            transition: right 0.3s ease;
+            z-index: 900;
+            overflow-y: auto;
+        }
+        
+        .coin-details-panel.show,
+        .technical-panel.show {
+            right: 0;
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .panel-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .timeframe-selector {
+            display: flex;
+            gap: 0.25rem;
+        }
+        
+        .timeframe-selector .timeframe-btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.85rem;
+        }
+        
+        .panel-content {
+            padding: 1.5rem;
+        }
+        
+        .coin-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .coin-title h2 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .coin-price-large {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .coin-change-large {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .coin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .coin-description h3 {
+            margin-bottom: 1rem;
+        }
+        
+        .coin-description p {
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+        
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .analysis-signal {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .analysis-signal.buy {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--success-color);
+        }
+        
+        .analysis-signal.sell {
+            background: rgba(255, 71, 87, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .analysis-signal.hold {
+            background: rgba(255, 165, 2, 0.1);
+            color: var(--warning-color);
+        }
+        
+        .analysis-confidence {
+            font-weight: 600;
+        }
+        
+        .indicators-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .indicator-card {
+            background: var(--accent-color);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .indicator-card h4 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .indicator-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .indicator-signal {
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .recommendations {
+            background: var(--accent-color);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .recommendations h4 {
+            margin-bottom: 1rem;
+        }
+        
+        .recommendations ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .recommendations li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .recommendations li:last-child {
+            border-bottom: none;
+        }
+        
+        .alerts-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .alerts-container {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .alert-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--accent-color);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .alert-info {
+            flex: 1;
+        }
+        
+        .alert-coin {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .alert-condition {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .no-results,
+        .no-alerts {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+        
+        @media (max-width: 1200px) {
+            .coin-row {
+                grid-template-columns: 60px 250px 100px 100px 120px 120px 100px;
+            gap: 0.5rem;
+                font-size: 0.85rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .market-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-section {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .global-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .trending-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .coin-details-panel,
+            .technical-panel {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .coin-stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .indicators-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/market.js"></script>
+    <script>
+        // Handle price alert form submission
+        document.getElementById('price-alert-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const coinId = document.getElementById('alert-coin').value;
+            const condition = document.getElementById('alert-condition').value;
+            const price = parseFloat(document.getElementById('alert-price').value);
+            
+            await marketManager.createPriceAlert(coinId, price, condition);
+            
+            // Close modal
+            document.getElementById('price-alert-modal').style.display = 'none';
+            e.target.reset();
+        });
+        
+        // Update alert coin when coin is selected
+        document.addEventListener('coinSelected', (e) => {
+            const alertCoin = document.getElementById('alert-coin');
+            if (alertCoin) {
+                alertCoin.value = e.detail.coinId;
+            }
+        });
+        
+        // Check for existing token on load
+        if (typeof app !== 'undefined' && app.token) {
+            updateAuthUI();
+        }
+    </script>
+</body>
+</html>
